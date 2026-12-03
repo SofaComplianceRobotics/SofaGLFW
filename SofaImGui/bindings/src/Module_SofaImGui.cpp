@@ -59,14 +59,14 @@ void setInverseProblemSolver(sofa::component::constraint::lagrangian::solver::Co
     }
 }
 
-void addTCP(std::string label,
-            softrobots::behavior::SoftRobotsBaseConstraint *constraint,
-            py::object min,
-            py::object max,
-            const std::string& group,
-            const std::string& help,
-            const double& minRotation,
-            const double& maxRotation)
+void addTCPTarget(std::string label,
+                    softrobots::behavior::SoftRobotsBaseConstraint *constraint,
+                    py::object min,
+                    py::object max,
+                    const std::string& group,
+                    const std::string& help,
+                    const double& minRotation,
+                    const double& maxRotation)
 {
     ImGuiGUI* gui = ImGuiGUI::getGUI();
     std::shared_ptr<ImGuiGUIEngine> engine = gui? gui->getGUIEngine() : nullptr;
@@ -75,28 +75,28 @@ void addTCP(std::string label,
     {
         if (constraint && constraint->m_constraintType == softrobots::behavior::SoftRobotsBaseConstraint::EFFECTOR)
         {
-            engine->m_kinematicsGUIDataManager->addTCP(label,
-                                                       constraint,
-                                                       getDataFromPyObject(min, "float"),
-                                                       getDataFromPyObject(max, "float"),
-                                                       group,
-                                                       help,
-                                                       minRotation,
-                                                       maxRotation);
+            engine->m_kinematicsGUIDataManager->addTCPTarget(label,
+                                                           constraint,
+                                                           getDataFromPyObject(min, "float"),
+                                                           getDataFromPyObject(max, "float"),
+                                                           group,
+                                                           help,
+                                                           minRotation,
+                                                           maxRotation);
         } else {
-            msg_error("[addTCP]") << "Expects a PositionEffector component as the second argument.";
+            msg_error("[addTCPTarget]") << "Expects a PositionEffector component as the second argument.";
         }
     }
 }
 
-void clearTCPs()
+void clearTCPTargets()
 {
     ImGuiGUI* gui = ImGuiGUI::getGUI();
     std::shared_ptr<ImGuiGUIEngine> engine = gui? gui->getGUIEngine() : nullptr;
 
     if (engine)
     {
-        engine->m_kinematicsGUIDataManager->clearTCPs();
+        engine->m_kinematicsGUIDataManager->clearTCPTargets();
     }
 }
 
@@ -201,7 +201,7 @@ void setIPController(sofa::simulation::Node &TCPTargetNode,
                      sofa::component::constraint::lagrangian::solver::ConstraintSolverImpl &solver)
 {
     SOFA_UNUSED(TCPTargetNode);
-    msg_deprecated("SofaImGui.setIPController") << "This method is deprecated, use setInverseProblemSolver, addTCP, and addActuator instead.";
+    msg_deprecated("SofaImGui.setIPController") << "This method is deprecated, use setInverseProblemSolver, addTCPTarget, and addActuator instead.";
 
     ImGuiGUI* gui = ImGuiGUI::getGUI();
     std::shared_ptr<ImGuiGUIEngine> engine = gui? gui->getGUIEngine() : nullptr;
@@ -218,7 +218,7 @@ void setIPController(sofa::simulation::Node &TCPTargetNode,
         {
             py::object min = py::cast(-100);
             py::object max = py::cast(100);
-            addTCP("TCP", effector, min, max, "", "", -3., 3.);
+            addTCPTarget("TCP Target", effector, min, max, "", "", -3., 3.);
             auto useDirections = effector->d_useDirections.getValue();
             if (useDirections[0] || useDirections[1] || useDirections[2])
                 continue;
@@ -238,11 +238,11 @@ PYBIND11_MODULE(ImGui, m)
     m.def("setInverseProblemSolver", &setInverseProblemSolver
           , "solver"_a
           , "Set the inverse problem solver for piloting TCP from the GUI.");
-    m.def("addTCP", &addTCP
+    m.def("addTCPTarget", &addTCPTarget
           , "label"_a, "constraint"_a, "min"_a, "max"_a, "group"_a = models::guidata::GUIData::DEFAULTGROUP, "help"_a = ""
           , "minRotation"_a = - 2 * std::numbers::pi, "maxRotation"_a = 2 * std::numbers::pi
-          , "Add a TCP to pilot from the Move, Program or IO windows.");
-    m.def("clearTCPs", &clearTCPs, "Clear all added TCPs.");
+          , "Add a TCP target to pilot from the Move, Program or IO windows.");
+    m.def("clearTCPTargets", &clearTCPTargets, "Clear all added TCPTargets.");
     m.def("addActuator", &addActuator
           , "label"_a, "constraint"_a, "min"_a, "max"_a, "group"_a = models::guidata::GUIData::DEFAULTGROUP, "help"_a = ""
           , "Add an actuator to pilot from the Move, Program or IO windows.");
