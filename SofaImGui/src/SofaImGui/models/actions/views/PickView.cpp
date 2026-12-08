@@ -96,7 +96,7 @@ bool Pick::PickView::showBlock(const std::string &label,
         sofaimgui::widgets::EndBlockLine();
     }
 
-    widgets::EndBlock(size);
+    widgets::EndBlock(label, size);
 
     return hasValuesChanged;
 }

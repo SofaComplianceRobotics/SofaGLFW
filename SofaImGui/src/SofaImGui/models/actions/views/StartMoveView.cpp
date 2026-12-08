@@ -93,7 +93,7 @@ bool StartMove::StartMoveView::showBlock(const std::string &label,
         sofaimgui::widgets::EndBlockLine();
     }
 
-    sofaimgui::widgets::EndBlock(size);
+    sofaimgui::widgets::EndBlock(label, size);
     return hasValuesChanged;
 }
 

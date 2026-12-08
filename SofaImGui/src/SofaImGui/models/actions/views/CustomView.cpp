@@ -156,7 +156,7 @@ bool Custom::CustomView::showBlock(const std::string &label, const ImVec2 &size)
         sofaimgui::widgets::EndBlockLine();
     }
 
-    widgets::EndBlock(size);
+    widgets::EndBlock(label, size);
 
     return hasValuesChanged;
 }
