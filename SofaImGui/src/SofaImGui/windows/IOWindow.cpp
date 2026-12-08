@@ -117,6 +117,16 @@ bool IOWindow::sanitizeName(std::string &name)
     const std::string input = name;
 
 #if SOFAIMGUI_WITH_ROS
+    sanitizeNameROS(name);
+#endif
+
+    return input != name;
+}
+
+bool IOWindow::sanitizeNameROS(std::string &name)
+{
+    const std::string input = name;
+
     // Sanitize the input string to match ROS requirements for topic and node name
     // https://design.ros2.org/articles/topic_and_service_names.html
     // Name must not contain characters other than alphanumerics, '_', '~', '{', or '}'
@@ -142,7 +152,6 @@ bool IOWindow::sanitizeName(std::string &name)
 
     // must not contain any number of repeated underscore (_)
     name = std::regex_replace(name, std::regex("_{2,}"), "");
-#endif
 
     return input != name;
 }
