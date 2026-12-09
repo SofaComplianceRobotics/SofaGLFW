@@ -24,6 +24,7 @@
 
 #include <SofaPython3/Sofa/Core/Binding_Base.h>
 #include <Binding_ProgramWindow.h>
+#include <Binding_ProgramWindow_doc.h>
 
 #include <SofaPython3/PythonFactory.h>
 #include <SofaPython3/PythonEnvironment.h>
@@ -47,9 +48,10 @@ void moduleAddProgramWindow(py::module &m)
 {
     ImGuiGUI* gui = ImGuiGUI::getGUI();
     std::shared_ptr<ImGuiGUIEngine> engine = gui? gui->getGUIEngine() : nullptr;
-
+    
     auto m_a = m.def_submodule("ProgramWindow", "");
     std::string m_a_name = py::str(m_a.attr("__name__"));
+    m_a.doc() = sofaimgui::python3::doc::programwindow::ProgramWindow;
 
     m_a.def("addGripper",
         [engine](sofa::core::BaseData* data,
@@ -63,8 +65,8 @@ void moduleAddProgramWindow(py::module &m)
                 models::actions::Pick::distance = data;
             }
         }
-            , "data"_a, "minClosingDistance"_a, "maxClosingDistance"_a
-            , "Add the pick action to the program window."
+        , "data"_a, "minClosingDistance"_a, "maxClosingDistance"_a
+        , sofaimgui::python3::doc::programwindow::addGripper
         );
 
     m_a.def("setProgramFilename",
@@ -75,8 +77,8 @@ void moduleAddProgramWindow(py::module &m)
                 engine->m_programWindow.saveProgramDirAndFilename(filename);
             }
         }
-            , "filename"_a
-            , "Set the program filename to import."
+        , "filename"_a
+        , sofaimgui::python3::doc::programwindow::setProgramFilename
         );
 
     m_a.def("importProgram",
@@ -86,8 +88,8 @@ void moduleAddProgramWindow(py::module &m)
             {
                 engine->m_programWindow.saveProgramDirAndFilename(filename);
             }
-            msg_deprecated(m_a_name) << "importProgram is deprecated, use setProgramFilename instead.";
-        }, "[DEPRECATED] Use setProgramFilename() instead."
+            msg_deprecated(m_a_name) << "importProgram is deprecated, use setProgramFilename() instead.";
+        }, sofaimgui::python3::doc::programwindow::importProgram
         );
 }
 

@@ -25,6 +25,7 @@
 #include <SofaPython3/Sofa/Core/Binding_Base.h>
 #include <Binding_SimulationState.h>
 #include <Binding_DashboardWindow.h>
+#include <Binding_SimulationState_doc.h>
 
 #include <SofaPython3/PythonFactory.h>
 #include <SofaPython3/PythonEnvironment.h>
@@ -51,6 +52,7 @@ void moduleAddSimulationState(py::module &m)
 	// [DEPRECATED] SimulationState submodule
     auto m_a = m.def_submodule("SimulationState", "");
     std::string m_a_name = py::str(m_a.attr("__name__"));
+    m_a.doc() = sofaimgui::python3::doc::simulationstate::SimulationState;
 
     m_a.def("addData",
         [engine, m_a_name](std::string group, std::string description, py::object data)
@@ -59,9 +61,9 @@ void moduleAddSimulationState(py::module &m)
             SOFA_UNUSED(description);
             SOFA_UNUSED(data);
 
-            msg_deprecated(m_a_name) << "SimulationState is deprecated and will be removed in a future release. Please use Sofa.ImGui.DashboardWindow instead.";
-        },
-        "[DEPRECATED] Add a data to the SimulationState"
+            msg_warning(m_a_name) << "SimulationState has been removed. Please use the corresponding Sofa.ImGui module. See the documentation for more information.";
+        }
+        , sofaimgui::python3::doc::simulationstate::SimulationState
         );
 
 }

@@ -24,6 +24,7 @@
 
 #include <SofaPython3/Sofa/Core/Binding_Base.h>
 #include <Binding_PlottingWindow.h>
+#include <Binding_PlottingWindow_doc.h>
 
 #include <SofaPython3/PythonFactory.h>
 #include <SofaPython3/PythonEnvironment.h>
@@ -48,9 +49,10 @@ void moduleAddPlottingWindow(py::module &m)
 {
     ImGuiGUI* gui = ImGuiGUI::getGUI();
     std::shared_ptr<ImGuiGUIEngine> engine = gui? gui->getGUIEngine() : nullptr;
-
+    
     auto m_a = m.def_submodule("PlottingWindow", "");
     auto m_a_name = py::str(m_a.attr("__name__"));
+    m_a.doc() = sofaimgui::python3::doc::plottingwindow::PlottingWindow;
 
     m_a.def("addData",
         [engine, m_a_name](const std::string &label, py::object data, std::string type, const int& subplotIndex)
@@ -66,7 +68,7 @@ void moduleAddPlottingWindow(py::module &m)
             }
         }
         , "label"_a, "data"_a, "type"_a = "double", "subplotIndex"_a = 0
-        ,"Add data to plot, with description."
+        , sofaimgui::python3::doc::plottingwindow::addData
         );
 }
 

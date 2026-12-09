@@ -112,6 +112,23 @@ jobs:
             ccache -s
           fi
 
+      - name: Generate documentation
+        id: docs
+        if: ${{ contains(matrix.os, 'ubuntu') }}
+        uses: ./src/.github/actions/generate-docs
+        with:
+          source-path: ${{ env.WORKSPACE_SRC_PATH }}
+          build-path: ${{ env.WORKSPACE_BUILD_PATH }}
+
+      - name: Upload documentation artifact
+        uses: actions/upload-artifact@v4.4.0
+        if: ${{ contains(matrix.os, 'ubuntu') }}
+        with:
+          name: sofaimgui-doc
+          path: |
+            ${{ steps.docs.outputs.markdown-path }}
+            ${{ steps.docs.outputs.stubs-path }}
+          
       - name: Sanitize artifact name
         id: sanitize
         # This step removes special characters from the artifact name to ensure compatibility with upload-artifact
@@ -128,7 +145,8 @@ jobs:
         uses: actions/upload-artifact@v4.4.0
         with:
           name: ${{ steps.sanitize.outputs.artifact_name }}
-          path: ${{ env.WORKSPACE_INSTALL_PATH }}
+          path: |
+            ${{ env.WORKSPACE_INSTALL_PATH }}
 
       - name: Install artifact
         uses: actions/download-artifact@v4.1.7
@@ -245,3 +263,5 @@ jobs:
             artifacts/${{ env.PROJECT_NAME }}_*_with_imgui_*_Linux.zip
             artifacts/${{ env.PROJECT_NAME }}_*_with_imgui_*_Windows.zip
             artifacts/${{ env.PROJECT_NAME }}_*_with_imgui_*_macOS.zip
+            artifacts/sofaimgui-doc.zip
+            artifacts/sofaimgui-doc/doc_Sofa_ImGui.md
