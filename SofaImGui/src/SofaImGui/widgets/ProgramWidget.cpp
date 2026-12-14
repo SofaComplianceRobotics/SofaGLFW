@@ -70,6 +70,7 @@ void EndBlock(const std::string &label, const ImVec2 &size)
 
     ImGui::PopClipRect();
 
+    // Add the block item (needed for selection)
     float x = window->DC.CursorStartPos.x ;
     float y = window->DC.CursorStartPos.y ;
     ImRect bb(ImVec2(x, y), ImVec2(x + size.x, y + size.y));
