@@ -145,8 +145,7 @@ sofa::defaulttype::RigidCoord<3, double> Move::getInterpolatedPosition(const dou
         default: // LINE
             auto coef = time / m_duration;
             interpolatedPosition.getCenter() = m_initialPoint.getCenter() * (1 - coef) + m_waypoint.getCenter() * coef;
-            for (int i=0; i<4; i++)
-                interpolatedPosition.getOrientation()[i] = m_initialPoint.getOrientation()[i] * (1 - coef) + m_waypoint.getOrientation()[i] * coef;
+            interpolatedPosition.getOrientation().slerp(m_initialPoint.getOrientation(), m_waypoint.getOrientation(), coef);
             break;
     }
 
