@@ -49,8 +49,12 @@ void BeginBlock(const std::string &label, const ImVec2 &size, const ImVec4& colo
 
     float x = window->DC.CursorPos.x ;
     float y = window->DC.CursorPos.y ;
-    window->DC.CursorStartPos.x = x;
-    window->DC.CursorStartPos.y = y;
+
+    // Store the initial cursor (X and Y) in the current child window's storage
+    // Used later in BlockNewLine and EndBlock
+    ImGuiStorage* storage = ImGui::GetStateStorage();
+    storage->SetFloat(ImGui::GetID("##BlockCursorX"), x);
+    storage->SetFloat(ImGui::GetID("##BlockCursorY"), y);
 
     ImRect bb(ImVec2(x, y), ImVec2(x + size.x, y + size.y));
     sofaimgui::widgets::BlockBackground(label.c_str(), bb, color);
@@ -64,15 +68,17 @@ void BeginBlock(const std::string &label, const ImVec2 &size, const ImVec4& colo
 void EndBlock(const std::string &label, const ImVec2 &size)
 {
     ImGuiWindow* window = ImGui::GetCurrentWindow();
+    ImGuiStorage* storage = ImGui::GetStateStorage();
 
-    window->DC.CursorPosPrevLine.x = window->DC.CursorStartPos.x + size.x;
-    window->DC.CursorPosPrevLine.y = window->DC.CursorStartPos.y;
+    // Retreive the stored initial cursor (from BeginBlock)
+    float x = storage->GetFloat(ImGui::GetID("##BlockCursorX")) ;
+    float y = storage->GetFloat(ImGui::GetID("##BlockCursorY")) ;
+    window->DC.CursorPosPrevLine.x = x + size.x;
+    window->DC.CursorPosPrevLine.y = y;
 
     ImGui::PopClipRect();
 
     // Add the block item (needed for selection)
-    float x = window->DC.CursorStartPos.x ;
-    float y = window->DC.CursorStartPos.y ;
     ImRect bb(ImVec2(x, y), ImVec2(x + size.x, y + size.y));
 
     const ImGuiID id = ImGui::GetID(&label);
@@ -185,7 +191,11 @@ void EndBlockLine()
 void BlockNewLine()
 {
     ImGuiWindow* window = ImGui::GetCurrentWindow();
-    window->DC.CursorPosPrevLine.x = window->DC.CursorStartPos.x + ImGui::GetStyle().FramePadding.x;
+    ImGuiStorage* storage = ImGui::GetStateStorage();
+
+    // Retrieve the stored initial cursor (from BeginBlock)
+    float x = storage->GetFloat(ImGui::GetID("##BlockCursorX")) ;
+    window->DC.CursorPosPrevLine.x = x + ImGui::GetStyle().FramePadding.x;
     window->DC.CursorPosPrevLine.y += ImGui::GetFrameHeightWithSpacing();
 }
 
