@@ -69,7 +69,6 @@ class SOFAIMGUI_API Program
 
     guidata::KinematicsGUIDataManager::SPtr m_kinematicsGUIDataManager;
     std::vector<Track::SPtr> m_tracks;
-    int m_selectedTrack{-1};
 
     bool checkExtension(const std::string &filename);
     bool checkDocument(const std::string &filename, tinyxml2::XMLNode *root);
