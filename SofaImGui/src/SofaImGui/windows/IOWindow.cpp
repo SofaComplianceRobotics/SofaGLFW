@@ -457,7 +457,7 @@ void IOWindow::showROSInput()
                     m_subcriptionListboxItems[name] = false;
                 }
 
-                bool hasMatchingTopic = topiclist.find(name) != topiclist.end();
+                bool hasMatchingTopic = topiclist.find("/"+name) != topiclist.end();
 
                 if (!hasMatchingTopic)
                 {
