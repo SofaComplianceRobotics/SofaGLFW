@@ -167,9 +167,28 @@ sofa::defaulttype::Rigid3Types::Coord EffectorGUIData::clampTCPTarget(const doub
     const auto& initPosition = getTCPTargetInitPosition();
     const double& min = getMin();
     const double& max = getMax();
-    position[0] = std::clamp(x, min + initPosition[0], max + initPosition[0]);
-    position[1] = std::clamp(y, min + initPosition[1], max + initPosition[1]);
-    position[2] = std::clamp(z, min + initPosition[2], max + initPosition[2]);
+
+    auto isInRange = [](float x, float lb, float ub) -> bool {
+        return std::isfinite(x) && (lb <= x) && (x <= ub);
+    };
+
+    if (!isInRange(x, min + initPosition[0], max + initPosition[0]) ||
+        !isInRange(y, min + initPosition[1], max + initPosition[1]) ||
+        !isInRange(z, min + initPosition[2], max + initPosition[2])
+        )
+    {
+        // If we hit a limit in any direction we do not change the position
+        // This prevents the target from "sliding along a wall", which is confusing most of the time (especially in local frame)
+        auto currentPosition = getTCPTargetPosition();
+        position[0] = currentPosition[0];
+        position[1] = currentPosition[1];
+        position[2] = currentPosition[2];
+    } else {
+        // Else we apply the changes
+        position[0] = x;
+        position[1] = y;
+        position[2] = z;
+    }
 
     sofa::type::Quat<SReal> q = sofa::type::Quat<SReal>::createQuaterFromEuler(sofa::type::Vec3(rx, ry, rz));
     // Avoid sign flip of the quaternion
