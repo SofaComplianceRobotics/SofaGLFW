@@ -78,6 +78,8 @@ public:
     double getMinRotation() {return m_minRotation;}
     double getMaxRotation() {return m_maxRotation;}
 
+    sofa::defaulttype::Rigid3Types::Coord clampTCPTarget(const sofa::defaulttype::Rigid3Types::Coord& position);
+
 protected:
 
     void initFromEffector(softrobots::behavior::SoftRobotsBaseConstraint::SPtr effector);

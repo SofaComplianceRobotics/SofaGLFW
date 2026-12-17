@@ -160,6 +160,16 @@ void EffectorGUIData::getTCPTargetPosition(double &x, double &y, double &z, doub
     }
 }
 
+sofa::defaulttype::Rigid3Types::Coord EffectorGUIData::clampTCPTarget(const sofa::defaulttype::Rigid3Types::Coord& position)
+{
+    RigidCoord clampedPosition;
+    sofa::type::Vec3 rotation = position.getOrientation().toEulerVector();
+
+    clampedPosition = clampTCPTarget(position[0], position[1], position[2], rotation[0], rotation[1], rotation[2]);
+
+    return clampedPosition;
+}
+
 sofa::defaulttype::Rigid3Types::Coord EffectorGUIData::clampTCPTarget(const double& x, const double& y, const double& z, 
                                                                       const double& rx, const double& ry, const double& rz)
 {

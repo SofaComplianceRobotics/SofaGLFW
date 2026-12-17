@@ -106,7 +106,7 @@ void StartMove::setInitialPoint(const RigidCoord& initialPoint)
 
 void StartMove::setWaypoint(const RigidCoord& waypoint)
 {
-    m_waypoint = waypoint;
+    m_waypoint = m_kinematicsGUIDataManager->getTCPGUIData(0)->clampTCPTarget(waypoint);
     computeSpeed();
 }
 
