@@ -53,6 +53,6 @@ runs:
           --extra-import Sofa.SoftRobots
         bash "$SOURCE_PATH/doc/scripts/generate_md_from_stubs.sh" "$SOURCE_PATH/doc/stubs/" Sofa.ImGui \
           "$SOURCE_PATH/doc/" "$SOURCE_PATH/doc/scripts/pydoc-markdown-config.yml"
-        sed -i '1s/.*/# SOFA Robotics Python Bindings/' "$SOURCE_PATH/doc/doc_Sofa_ImGui.md"
+        sed -i '1s/.*/# SOFA Robotics API/' "$SOURCE_PATH/doc/doc_Sofa_ImGui.md"
         echo "stubs-path=$SOURCE_PATH/doc/stubs" >> "$GITHUB_OUTPUT"
         echo "markdown-path=$SOURCE_PATH/doc/doc_Sofa_ImGui.md" >> "$GITHUB_OUTPUT"
