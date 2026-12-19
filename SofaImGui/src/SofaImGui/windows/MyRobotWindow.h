@@ -38,7 +38,7 @@ class SOFAIMGUI_API MyRobotWindow : public BaseWindow
 
     struct Connection{
         std::vector<std::string> ports;
-        int portId;
+        int portId{0};
         std::function<std::vector<std::string>()> listAvailablePortsCallback;
     };
 

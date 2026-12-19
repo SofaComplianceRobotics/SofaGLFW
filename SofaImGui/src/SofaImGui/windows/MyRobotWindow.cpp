@@ -73,7 +73,8 @@ void MyRobotWindow::setAvailablePorts(const std::vector<std::string> &ports)
 std::string MyRobotWindow::getSelectedPort()
 {
     if (!m_connection.ports.empty())
-        return m_connection.ports[m_connection.portId];
+        if (m_connection.portId < m_connection.ports.size())
+            return m_connection.ports[m_connection.portId];
 
     return std::string();
 }
