@@ -55,6 +55,12 @@ void ProfilerWindow::internalShowWindow()
     sofa::helper::AdvancedTimer::setOutputType("Animate", "gui");
 
     auto groot = m_baseGUI->getRootNode().get();
+    if (groot == nullptr)
+    {
+        showInfoMessage("No simulation to profile.");
+        return;
+    }
+
     if (groot->animate_.getValue())
         ImGui::BeginDisabled();
 
