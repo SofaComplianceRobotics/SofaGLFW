@@ -92,7 +92,7 @@ bool Program::importProgram(const std::string &filename, sofa::simulation::Node:
                             std::stringstream strWP(e->Attribute("wp"));
                             std::string valueWP;
                             int indexWP = 0;
-                            while (strWP >> valueWP)
+                            while (strWP >> valueWP && indexWP < RigidCoord::total_size)
                                 wp[indexWP++] = std::stof(valueWP);
 
                             if (!e->FindAttribute("duration"))
