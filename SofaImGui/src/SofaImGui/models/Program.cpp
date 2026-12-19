@@ -91,7 +91,7 @@ bool Program::importProgram(const std::string &filename, sofa::simulation::Node:
                             RigidCoord wp;
                             std::stringstream strWP(e->Attribute("wp"));
                             std::string valueWP;
-                            int indexWP = 0;
+                            size_t indexWP = 0;
                             while (strWP >> valueWP && indexWP < RigidCoord::total_size)
                                 wp[indexWP++] = std::stof(valueWP);
 
@@ -105,12 +105,14 @@ bool Program::importProgram(const std::string &filename, sofa::simulation::Node:
 
                             if (strcmp(e->FirstAttribute()->Value(), "startmove") == 0)
                             {
-                                auto startmove = track->getStartMove();
-                                startmove->setWaypoint(wp);
-                                startmove->setDuration(duration);
-                                startmove->setFreeInRotation(freeInRotation);
-                                if (e->FindAttribute("comment"))
-                                    startmove->setComment(e->Attribute("comment"));
+                                if (auto startmove = track->getStartMove())
+                                {
+                                    startmove->setWaypoint(wp);
+                                    startmove->setDuration(duration);
+                                    startmove->setFreeInRotation(freeInRotation);
+                                    if (e->FindAttribute("comment"))
+                                        startmove->setComment(e->Attribute("comment"));
+                                }
                             }
                             else
                             {
@@ -246,7 +248,7 @@ void Program::exportProgram(const std::string &filename)
             { // STARTMOVE
                 tinyxml2::XMLElement * xmlStartMove = document.NewElement("action");
                 auto startmove = track->getStartMove();
-                if (xmlStartMove != nullptr)
+                if (startmove != nullptr && xmlStartMove != nullptr)
                 {
                     xmlStartMove->SetAttribute("name", "startmove");
                     const auto &waypoint = startmove->getWaypoint();
@@ -402,7 +404,7 @@ bool Program::isEmpty()
 
 bool Program::isValid()
 {
-    return !m_tracks.empty() && m_tracks[0] && m_tracks[0]->getStartMove();
+    return !m_tracks.empty() && m_tracks[0] && (!m_kinematicsGUIDataManager->hasInverseProblemSolverAndTCP() || m_tracks[0]->getStartMove());
 }
 
 } // namespace

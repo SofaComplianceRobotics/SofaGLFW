@@ -29,26 +29,18 @@ Track::Track(guidata::KinematicsGUIDataManager::SPtr kinematicsGUIDataManager)
     guidata::EffectorGUIData::SPtr TCPGUIData = kinematicsGUIDataManager->getTCPGUIData();
 
     if (TCPGUIData && TCPGUIData->isValid())
+    {
         m_startmove = std::make_shared<actions::StartMove>(TCPGUIData->getTCPTargetInitPosition(),
                                                            TCPGUIData->getTCPTargetInitPosition(),
                                                            0.5,
                                                            kinematicsGUIDataManager,
                                                            true);
-    else
-        m_startmove = std::make_shared<actions::StartMove>(sofa::defaulttype::Rigid3Types::Coord(),
-                                                           sofa::defaulttype::Rigid3Types::Coord(),
-                                                           0.5,
-                                                           kinematicsGUIDataManager,
-                                                           true);
 
-    if (kinematicsGUIDataManager->hasInverseProblemSolverAndTCP())
-    {
-        auto tcp = kinematicsGUIDataManager->getTCPs()[0];
-        if (tcp->hasRotation())
-        {
-            m_startmove->setFreeInRotation(!tcp->hasOneRotationNotFree());
-        }
+        if (m_startmove && TCPGUIData->hasRotation())
+            m_startmove->setFreeInRotation(!TCPGUIData->hasOneRotationNotFree());
     }
+    else
+        m_startmove = nullptr;
 }
 
 Track::Track(std::shared_ptr<actions::StartMove> startMove)
