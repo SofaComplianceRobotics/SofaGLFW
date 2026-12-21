@@ -26,6 +26,8 @@
 #include <SofaImGui/widgets/DataWidget.h>
 #include <imgui_internal.h>
 
+#include <vector>
+
 
 namespace sofaimgui::windows {
 
@@ -69,6 +71,7 @@ void DashboardWindow::internalShowWindow()
 void DashboardWindow::showGUIData()
 {
     ImGui::Spacing();
+    std::vector<models::guidata::GUIData::SPtr> dataToRemove;
     int k = 0;
     for (auto& itGroup : m_groupedGUIData)
     {
@@ -97,7 +100,8 @@ void DashboardWindow::showGUIData()
                 for (models::guidata::GUIData::SPtr data : itGroup.second)
                 {
                     ImGui::PushID(i++);
-                    showWidget(data);
+                    if (!showWidget(data))
+                        dataToRemove.push_back(data);
                     ImGui::PopID();
                 }
 
@@ -108,10 +112,14 @@ void DashboardWindow::showGUIData()
         }
         ImGui::PopID();
     }
+
+    for (const auto& data : dataToRemove)
+        removeGUIData(data);
 }
 
-void DashboardWindow::showWidget(models::guidata::GUIData::SPtr data)
+bool DashboardWindow::showWidget(models::guidata::GUIData::SPtr data)
 {
+    bool keep = true;
     bool hasOwner = false;
 
     if (data && data->isValid())
@@ -174,7 +182,7 @@ void DashboardWindow::showWidget(models::guidata::GUIData::SPtr data)
         if (ImGui::TableGetHoveredRow() == ImGui::TableGetRowIndex())
         {
             if (sofaimgui::widgets::Button(ICON_FA_TRASH_CAN))
-                removeGUIData(data);
+                keep = false;
             ImGui::SetItemTooltip("Remove from Drashboard");
         }
         else
@@ -182,6 +190,7 @@ void DashboardWindow::showWidget(models::guidata::GUIData::SPtr data)
     }
 
     ImGui::TableNextRow();
+    return keep;
 }
 
 void DashboardWindow::showOptionButtons()

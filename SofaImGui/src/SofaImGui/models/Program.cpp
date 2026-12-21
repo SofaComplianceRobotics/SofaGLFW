@@ -84,15 +84,16 @@ bool Program::importProgram(const std::string &filename, sofa::simulation::Node:
 
                     for(const auto* e = t->FirstChildElement("action"); e != nullptr; e = e->NextSiblingElement("action"))
                     {
-                        if (strcmp(e->FirstAttribute()->Value(), "move") == 0 || strcmp(e->FirstAttribute()->Value(), "startmove") == 0)
+                        if (m_kinematicsGUIDataManager->hasInverseProblemSolverAndTCP() &&
+                            (strcmp(e->FirstAttribute()->Value(), "move") == 0 || strcmp(e->FirstAttribute()->Value(), "startmove") == 0))
                         {
                             if (!e->FindAttribute("wp"))
                                 return false;
                             RigidCoord wp;
                             std::stringstream strWP(e->Attribute("wp"));
                             std::string valueWP;
-                            int indexWP = 0;
-                            while (strWP >> valueWP)
+                            size_t indexWP = 0;
+                            while (strWP >> valueWP && indexWP < RigidCoord::total_size)
                                 wp[indexWP++] = std::stof(valueWP);
 
                             if (!e->FindAttribute("duration"))
@@ -105,12 +106,14 @@ bool Program::importProgram(const std::string &filename, sofa::simulation::Node:
 
                             if (strcmp(e->FirstAttribute()->Value(), "startmove") == 0)
                             {
-                                auto startmove = track->getStartMove();
-                                startmove->setWaypoint(wp);
-                                startmove->setDuration(duration);
-                                startmove->setFreeInRotation(freeInRotation);
-                                if (e->FindAttribute("comment"))
-                                    startmove->setComment(e->Attribute("comment"));
+                                if (auto startmove = track->getStartMove())
+                                {
+                                    startmove->setWaypoint(wp);
+                                    startmove->setDuration(duration);
+                                    startmove->setFreeInRotation(freeInRotation);
+                                    if (e->FindAttribute("comment"))
+                                        startmove->setComment(e->Attribute("comment"));
+                                }
                             }
                             else
                             {
@@ -132,7 +135,7 @@ bool Program::importProgram(const std::string &filename, sofa::simulation::Node:
                                 move->pushToTrack(track);
                             }
                         }
-                        else if (strcmp(e->FirstAttribute()->Value(), "pick") == 0)
+                        else if (models::actions::Pick::gripperInstalled && strcmp(e->FirstAttribute()->Value(), "pick") == 0)
                         {
                             if (!e->FindAttribute("duration"))
                                 return false;
@@ -246,7 +249,7 @@ void Program::exportProgram(const std::string &filename)
             { // STARTMOVE
                 tinyxml2::XMLElement * xmlStartMove = document.NewElement("action");
                 auto startmove = track->getStartMove();
-                if (xmlStartMove != nullptr)
+                if (startmove != nullptr && xmlStartMove != nullptr)
                 {
                     xmlStartMove->SetAttribute("name", "startmove");
                     const auto &waypoint = startmove->getWaypoint();
@@ -402,7 +405,7 @@ bool Program::isEmpty()
 
 bool Program::isValid()
 {
-    return !m_tracks.empty() && m_tracks[0] && m_tracks[0]->getStartMove();
+    return !m_tracks.empty() && m_tracks[0] && (!m_kinematicsGUIDataManager->hasInverseProblemSolverAndTCP() || m_tracks[0]->getStartMove());
 }
 
 } // namespace

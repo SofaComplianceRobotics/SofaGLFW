@@ -41,7 +41,7 @@ protected:
 
     void internalShowWindow() override;
 
-    void showWidget(models::guidata::GUIData::SPtr data);
+    bool showWidget(models::guidata::GUIData::SPtr data);
     void showOptionButtons();
     void showGUIData();
 
