@@ -84,7 +84,8 @@ bool Program::importProgram(const std::string &filename, sofa::simulation::Node:
 
                     for(const auto* e = t->FirstChildElement("action"); e != nullptr; e = e->NextSiblingElement("action"))
                     {
-                        if (strcmp(e->FirstAttribute()->Value(), "move") == 0 || strcmp(e->FirstAttribute()->Value(), "startmove") == 0)
+                        if (m_kinematicsGUIDataManager->hasInverseProblemSolverAndTCP() &&
+                            (strcmp(e->FirstAttribute()->Value(), "move") == 0 || strcmp(e->FirstAttribute()->Value(), "startmove") == 0))
                         {
                             if (!e->FindAttribute("wp"))
                                 return false;
@@ -134,7 +135,7 @@ bool Program::importProgram(const std::string &filename, sofa::simulation::Node:
                                 move->pushToTrack(track);
                             }
                         }
-                        else if (strcmp(e->FirstAttribute()->Value(), "pick") == 0)
+                        else if (models::actions::Pick::gripperInstalled && strcmp(e->FirstAttribute()->Value(), "pick") == 0)
                         {
                             if (!e->FindAttribute("duration"))
                                 return false;
