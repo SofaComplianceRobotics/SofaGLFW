@@ -69,7 +69,5 @@ namespace sofaimgui::windows
         void addMessageContextMenu(const std::string &message);
         void messagesToStringStream(std::stringstream &output);
 
-    private:
-        const std::vector<sofa::helper::logging::Message>& m_messages;
     };
 }

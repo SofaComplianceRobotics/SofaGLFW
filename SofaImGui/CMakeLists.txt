@@ -168,6 +168,7 @@ set(HEADER_FILES
 
     ${SOFAIMGUI_SOURCE_DIR}/ImGuiGUI.h
     ${SOFAIMGUI_SOURCE_DIR}/ImGuiGUIEngine.h
+    ${SOFAIMGUI_SOURCE_DIR}/LogMessageStore.h
     ${SOFAIMGUI_SOURCE_DIR}/ObjectColor.h
 
     ${SOFAIMGUI_SOURCE_DIR}/Utils.h
@@ -235,6 +236,7 @@ set(SOURCE_FILES
 
     ${SOFAIMGUI_SOURCE_DIR}/ImGuiGUI.cpp
     ${SOFAIMGUI_SOURCE_DIR}/ImGuiGUIEngine.cpp
+    ${SOFAIMGUI_SOURCE_DIR}/LogMessageStore.cpp
     ${SOFAIMGUI_SOURCE_DIR}/ObjectColor.cpp
     ${SOFAIMGUI_SOURCE_DIR}/DrivingWindow.cpp
     ${SOFAIMGUI_SOURCE_DIR}/Utils.cpp

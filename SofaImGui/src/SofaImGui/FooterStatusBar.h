@@ -59,7 +59,6 @@ protected:
 
     std::string m_name = "##FooterStatusBar";
 
-    const std::vector<sofa::helper::logging::Message>& m_logMessages = sofa::helper::logging::MainLoggingMessageHandler::getInstance().getMessages();
     sofa::helper::logging::Message::Type m_highestLogStatus = sofa::helper::logging::Message::Type::Info;
     std::function<void()> m_logStatusCallback = nullptr;
     sofa::Index m_previousLogMessagesIndex = 0;

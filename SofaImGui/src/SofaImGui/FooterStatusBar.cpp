@@ -23,6 +23,7 @@
 #include "GUIColors.h"
 #include <IconsFontAwesome6.h>
 #include <SofaImGui/widgets/Widgets.h>
+#include <SofaImGui/LogMessageStore.h>
 #include <SofaImGui/FooterStatusBar.h>
 #include <imgui_internal.h>
 
@@ -225,13 +226,12 @@ void FooterStatusBar::setTempMessage(const std::string &message, const MessageTy
 void FooterStatusBar::showLogStatus()
 {
     // update log status if logs have changed
-    if (m_previousLogMessagesIndex < m_logMessages.size())
+    const auto [messageCount, highestType] =
+        LogMessageStore::getInstance().highestTypeSince(m_previousLogMessagesIndex);
+    if (m_previousLogMessagesIndex < messageCount)
     {
-        auto higherStatus = std::max_element(m_logMessages.begin() + m_previousLogMessagesIndex,
-                                            m_logMessages.end(),
-                                            [](const auto& m1, const auto& m2) {return m1.type() < m2.type();}); // get max priority messsage
-        if(higherStatus->type() > m_highestLogStatus)
-            m_highestLogStatus = higherStatus->type();
+        if (highestType > m_highestLogStatus)
+            m_highestLogStatus = highestType;
     }
 
     // show button if needed
@@ -284,7 +284,7 @@ void FooterStatusBar::showLogStatus()
         }
     }
 
-    m_previousLogMessagesIndex = m_logMessages.size();
+    m_previousLogMessagesIndex = messageCount;
 }
 
 void FooterStatusBar::setLogStatusCallback(std::function<void()> f)

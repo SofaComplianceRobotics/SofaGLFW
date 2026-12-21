@@ -21,6 +21,7 @@
 ******************************************************************************/
 
 #include <GUIColors.h>
+#include <SofaImGui/LogMessageStore.h>
 #include <SofaImGui/windows/LogWindow.h>
 #include <SofaImGui/windows/WindowsSettingsName.h>
 #include <SofaImGui/ImGuiGUIEngine.h>
@@ -42,12 +43,12 @@
 #include <nfd.h>
 #include <IconsFontAwesome6.h>
 #include <fstream>
+#include <algorithm>
 
 namespace sofaimgui::windows {
 
 LogWindow::LogWindow(const std::string& name)
     : BaseWindow(name)
-    , m_messages(sofa::helper::logging::MainLoggingMessageHandler::getInstance().getMessages())
 {
     FooterStatusBar::getInstance().setLogStatusCallback(
         [this]() {
@@ -191,13 +192,14 @@ void LogWindow::showLogs()
         ImGui::TableSetupColumn("sender", ImGuiTableColumnFlags_WidthFixed);
         ImGui::TableSetupColumn("message", m_ws_wrapText? ImGuiTableColumnFlags_WidthStretch: ImGuiTableColumnFlags_WidthFixed);
 
-        sofa::Index nbMessages = m_messages.size();
+        const auto messages = LogMessageStore::getInstance().snapshot();
+        sofa::Index nbMessages = messages.size();
         const float messageNumberMaxSize = ImGui::CalcTextSize(std::to_string(nbMessages-m_firstMessageIndex).c_str()).x;
 
         sofa::Index i = 0;
         for (sofa::Index index = m_firstMessageIndex; index<nbMessages; index++)
         {
-            const auto& message = m_messages[index];
+            const auto& message = *messages[index];
 
             if (message.type() < m_logLevel)
                 continue;
@@ -241,18 +243,14 @@ void LogWindow::showLogs()
             ImGui::TableNextColumn();
 
             { // Message sender
-                auto sender = message.sender();
-                auto* nfo = dynamic_cast<sofa::helper::logging::SofaComponentInfo*>(message.componentInfo().get());
+                const auto& componentInfo = message.componentInfo();
+                auto sender = componentInfo ? componentInfo->sender() : std::string("Unknown");
+                auto* nfo = dynamic_cast<sofa::helper::logging::SofaComponentInfo*>(componentInfo.get());
                 if (nfo)
                 {
                     sender.append("(" + nfo->name() + ")");
                 }
                 ImGui::TextDisabled("[%s]", sender.c_str());
-
-                if (nfo && ImGui::IsItemHovered() && nfo->m_component)
-                {
-                    ImGui::SetTooltip("Path: %s", nfo->m_component->getPathName().c_str());
-                }
             }
 
             ImGui::TableNextColumn();
@@ -303,13 +301,13 @@ void LogWindow::showLogs()
 
 void LogWindow::clearLogs()
 {
-    m_firstMessageIndex = m_messages.size();
+    m_firstMessageIndex = LogMessageStore::getInstance().size();
     FooterStatusBar::getInstance().clearLogStatus(m_firstMessageIndex);
 }
 
 void LogWindow::addMessageContextMenu(const std::string& message)
 {
-    bool disable = m_messages.empty();
+    bool disable = LogMessageStore::getInstance().size() == 0;
     if (disable)
         ImGui::BeginDisabled();
 
@@ -332,10 +330,14 @@ void LogWindow::messagesToStringStream(std::stringstream& output)
                                                                                           {sofa::helper::logging::Message::TEmpty, "EMPTY"},
                                                                                           };
 
-    for (sofa::Index index = m_firstMessageIndex; index<m_messages.size(); index++)
+    const auto messages = LogMessageStore::getInstance().snapshot();
+    const auto firstMessageIndex = std::min<std::size_t>(m_firstMessageIndex, messages.size());
+    for (auto index = firstMessageIndex; index < messages.size(); ++index)
     {
-        const auto& message = m_messages[index];
-        output << "[" << labelMap[message.type()] << "] [" << message.sender() << "] ";
+        const auto& message = *messages[index];
+        const auto& componentInfo = message.componentInfo();
+        const auto sender = componentInfo ? componentInfo->sender() : std::string("Unknown");
+        output << "[" << labelMap[message.type()] << "] [" << sender << "] ";
         output << message.messageAsString() << std::endl;
     }
 }

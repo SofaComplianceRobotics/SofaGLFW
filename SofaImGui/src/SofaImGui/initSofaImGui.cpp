@@ -24,6 +24,7 @@
 #include <sofa/simulation/Node.h>
 #include <sofa/gui/common/GUIManager.h>
 #include <SofaImGui/ImGuiGUI.h>
+#include <SofaImGui/LogMessageStore.h>
 #include <sofa/helper/logging/LoggingMessageHandler.h>
 
 namespace sofaimgui
@@ -47,6 +48,7 @@ void init()
 
         sofa::helper::logging::MessageDispatcher::addHandler(&sofa::helper::logging::MainLoggingMessageHandler::getInstance());
         sofa::helper::logging::MainLoggingMessageHandler::getInstance().activate();
+        sofa::helper::logging::MessageDispatcher::addHandler(&sofaimgui::LogMessageStore::getInstance());
 
         sofa::gui::common::GUIManager::RegisterGUI("imgui", &sofaimgui::ImGuiGUI::CreateGUI,nullptr,1);
     }
