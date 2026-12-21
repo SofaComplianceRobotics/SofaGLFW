@@ -5,7 +5,7 @@ on:
   pull_request:
   push:
     branches: 
-      - robotics
+      - robotics-v26.12
 
 jobs:
   build-and-test-with-imgui:
