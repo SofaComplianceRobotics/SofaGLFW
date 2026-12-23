@@ -49,6 +49,8 @@ IOWindow::IOWindow(const std::string& name, models::guidata::KinematicsGUIDataMa
 #if SOFAIMGUI_WITH_ROS
     rclcpp::init(0, nullptr);
     m_rosnode = std::make_shared<ROSNode>(m_defaultNodeName);
+    m_rosexecutor = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+    m_rosexecutor->add_node(m_rosnode);
 #endif
 }
 
@@ -545,7 +547,12 @@ void IOWindow::updateROSInput()
         if (guiData && guiData->isValid())
         {
             if (m_subcriptionListboxItems[label])
-                m_rosnode->m_selectedDataToOverwrite[label] = guiData->getData();  // default temp value, will be overwritten by chosen topic's callback
+            {
+                sofa::core::objectmodel::BaseData* data = guiData->getData();
+                sofa::core::objectmodel::BaseData* newData = data->getNewInstance();
+                newData->copyValueFrom(data);
+                m_rosnode->m_selectedDataToOverwrite["/" + label] = newData;  // default temp value, will be overwritten by chosen topic's callback
+            }
         }
     }
 }
@@ -556,39 +563,42 @@ void IOWindow::animateBeginEventROS(sofa::simulation::Node *groot)
 
     if (m_isListening)
     {
-        rclcpp::spin_some(m_rosnode);  // Create a default single-threaded executor and execute any immediately available work.
+        m_rosexecutor->spin_some();  // Execute the next available unit of work
 
-        // Overwrite the TCPTarget with ROS input
-        for (const auto& [label, guiData]: m_rosnode->m_selectedDataToOverwrite)
+        if (isDrivingSimulation())
         {
-            if (guiData)
+            for (const auto& [label, guiData]: m_rosnode->m_selectedDataToOverwrite)
             {
-                sofa::core::BaseData* data = guiData->getData();
-                if (data)
+                if (guiData)
                 {
-                    if (label.find("TCPTarget") != std::string::npos && m_kinematicsGUIDataManager->hasTCP() && isDrivingSimulation())
+                    sofa::core::BaseData* data = guiData->getData();
+                    if (data)
                     {
-                        if (data->getValueTypeInfo()->size() == IOWindow::RigidCoord::total_size)
+                        // TCP target is treated separatly, allowing to call TCPGUIData->setTCPTargetPosition(), which clamps the
+                        // value to given limits.
+                        if (label.find("TCPTarget") != std::string::npos && m_kinematicsGUIDataManager->hasTCP())
                         {
-                            IOWindow::RigidCoord position;
-                            for (size_t i=0; i<IOWindow::RigidCoord::total_size; i++)
-                                position[i] = data->getValueTypeInfo()->getScalarValue(data->getValueVoidPtr(), i);
+                            if (data->getValueTypeInfo()->size() == IOWindow::RigidCoord::total_size)
+                            {
+                                IOWindow::RigidCoord position;
+                                for (size_t i=0; i<IOWindow::RigidCoord::total_size; i++)
+                                    position[i] = data->getValueTypeInfo()->getScalarValue(data->getValueVoidPtr(), i);
 
-                            auto TCPGUIData = m_kinematicsGUIDataManager->getTCPGUIData();
-                            if (TCPGUIData)
-                                TCPGUIData->setTCPTargetPosition(position);
+                                if (auto TCPGUIData = m_kinematicsGUIDataManager->getTCPGUIData())
+                                    TCPGUIData->setTCPTargetPosition(position);
+                            }
+                            else
+                            {
+                                FooterStatusBar::getInstance().setTempMessage("Wrong size for the data from topic TCPTarget. The expected data structure is [x, y, z, qx, qy, qz, qw].",
+                                                                              FooterStatusBar::MessageType::MWARNING);
+                            }
                         }
                         else
                         {
-                            FooterStatusBar::getInstance().setTempMessage("Wrong size for the data from topic TCPTarget. The expected data structure is [x, y, z, qx, qy, qz, qw].",
-                                                                          FooterStatusBar::MessageType::MWARNING);
+                            auto selectableData = m_selectableData[Role::SUBSCRIBE][label];
+                            if (selectableData && selectableData->isValid())
+                                selectableData->getData()->copyValueFrom(data);
                         }
-                    }
-                    else
-                    {
-                        auto selectableData = m_selectableData[Role::SUBSCRIBE][label];
-                        if (selectableData && selectableData->isValid())
-                            selectableData->getData()->copyValueFrom(data);
                     }
                 }
             }
