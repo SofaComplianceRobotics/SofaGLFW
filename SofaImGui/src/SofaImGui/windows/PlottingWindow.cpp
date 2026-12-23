@@ -32,6 +32,7 @@
 
 #include <iostream>
 #include <fstream>
+#include <algorithm>
 #include <nfd.h>
 
 namespace sofaimgui::windows {
@@ -295,6 +296,9 @@ void PlottingWindow::showPlots()
 
                 ImPlotContext& gp = *GImPlot;
                 ImPlotPlot &plot  = *gp.CurrentPlot;
+                if (m_subplotPlotIds.size() <= i)
+                    m_subplotPlotIds.resize(i + 1);
+                m_subplotPlotIds[i] = plot.ID;
 
                 ImPlot::EndPlot();
 
@@ -347,10 +351,14 @@ void PlottingWindow::showMenu()
         if (showMousePosition || showGrid || autofit || autofitX || autofitY) // User clicked on one menu item
         {
             ImPlotContext& gp = *GImPlot;
-            auto& plots  = gp.Plots;
-            for (size_t i=0; i<(size_t)m_ws_nbRows * m_nbCols; i++)
+            const auto numSubplots = std::min(m_subplotPlotIds.size(),
+                                              static_cast<size_t>(m_ws_nbRows * m_nbCols));
+            for (size_t i = 0; i < numSubplots; ++i)
             {
-                auto plot = plots.GetByIndex(i);
+                auto* plot = gp.Plots.GetByKey(m_subplotPlotIds[i]);
+                if (!plot)
+                    continue;
+
                 if (showMousePosition)
                     plot->Flags &= ~ImPlotFlags_NoMouseText;
 

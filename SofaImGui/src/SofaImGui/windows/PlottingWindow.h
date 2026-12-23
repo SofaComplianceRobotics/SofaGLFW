@@ -27,6 +27,8 @@
 #include <implot.h>
 #include <implot_internal.h>
 
+#include <vector>
+
 namespace sofaimgui::windows {
 
 
@@ -80,6 +82,7 @@ class SOFAIMGUI_API PlottingWindow : public BaseWindow
 
    protected:
     std::map<sofaimgui::models::guidata::GUIData::SPtr, RollingBuffer> m_buffers;
+    std::vector<ImGuiID> m_subplotPlotIds;
 
     long m_ws_nbRows{1};
     long m_nbCols{1};
