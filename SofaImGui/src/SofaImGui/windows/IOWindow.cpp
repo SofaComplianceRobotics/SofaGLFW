@@ -49,6 +49,8 @@ IOWindow::IOWindow(const std::string& name, models::guidata::KinematicsGUIDataMa
 #if SOFAIMGUI_WITH_ROS
     rclcpp::init(0, nullptr);
     m_rosnode = std::make_shared<ROSNode>(m_defaultNodeName);
+    m_rosexecutor = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+    m_rosexecutor->add_node(m_rosnode);
 #endif
 }
 
@@ -545,7 +547,12 @@ void IOWindow::updateROSInput()
         if (guiData && guiData->isValid())
         {
             if (m_subcriptionListboxItems[label])
-                m_rosnode->m_selectedDataToOverwrite[label] = guiData->getData();  // default temp value, will be overwritten by chosen topic's callback
+            {
+                sofa::core::objectmodel::BaseData* data = guiData->getData();
+                sofa::core::objectmodel::BaseData* newData = data->getNewInstance();
+                newData->copyValueFrom(data);
+                m_rosnode->m_selectedDataToOverwrite["/" + label] = newData;  // default temp value, will be overwritten by chosen topic's callback
+            }
         }
     }
 }
@@ -556,7 +563,7 @@ void IOWindow::animateBeginEventROS(sofa::simulation::Node *groot)
 
     if (m_isListening)
     {
-        rclcpp::spin_some(m_rosnode);  // Create a default single-threaded executor and execute any immediately available work.
+        m_rosexecutor->spin_some();  // Execute the next available unit of work
 
         // Overwrite the TCPTarget with ROS input
         for (const auto& [label, guiData]: m_rosnode->m_selectedDataToOverwrite)

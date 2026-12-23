@@ -56,7 +56,13 @@ class SOFAIMGUI_API ROSNode: public rclcpp::Node
     void clearSelectedOutput() {m_selectedDataToPublish.clear();}
 
     bool hasSelectedInput() {return !m_selectedDataToOverwrite.empty();}
-    void clearSelectedInput() {m_selectedDataToOverwrite.clear();}
+    void clearSelectedInput()
+    {
+        for (const auto& [label, pointer]: m_selectedDataToOverwrite)
+            if (pointer)
+                delete pointer;
+        m_selectedDataToOverwrite.clear();
+    }
 
     void createSubscription(const std::string& topicName)
     {
@@ -93,6 +99,7 @@ class SOFAIMGUI_API ROSNode: public rclcpp::Node
     {
         std::vector<float> vector;
         vector.reserve(msg->data.size());
+
         for (auto value: msg->data)
             vector.push_back(value);
 
@@ -105,11 +112,13 @@ class SOFAIMGUI_API ROSNode: public rclcpp::Node
                 auto* typeinfo = data->getValueTypeInfo();
                 size_t nbValue = typeinfo->size();
                 if (vector.size() == nbValue)
+                {
                     for (size_t i = 0; i < nbValue; i++)
                     {
                         typeinfo->setScalarValue(data->beginEditVoidPtr(), i, vector[i]);
                         data->endEditVoidPtr();
                     }
+                }
             }
         }
     }
@@ -180,6 +189,7 @@ class SOFAIMGUI_API IOWindow : public BaseWindow
 
 #if SOFAIMGUI_WITH_ROS
     std::shared_ptr<ROSNode> m_rosnode;
+    std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> m_rosexecutor;
 
     void showROSWindow();
     void showROSOutput();
